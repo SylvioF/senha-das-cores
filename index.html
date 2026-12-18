@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Senha das Frutas — Diretoria de Saúde da PMRN</title>
+  <title>Descubra a Sequência das Cores — Diretoria de Saúde da PMRN</title>
   <style>
     :root {
       --bg-1: #eef2ff;
@@ -117,7 +117,7 @@
 
     .welcome-title {
       margin: 0;
-      font-size: clamp(1.35rem, 4vmin, 2.1rem);
+      font-size: clamp(1.3rem, 3.8vmin, 2rem);
       font-weight: 900;
       line-height: 1.15;
       color: #ffffff;
@@ -279,7 +279,7 @@
 
     .title-area h1 {
       margin: 0;
-      font-size: clamp(1.1rem, 3.1vmin, 1.6rem);
+      font-size: clamp(1rem, 2.7vmin, 1.45rem);
       font-weight: 800;
       background: linear-gradient(90deg, #4f46e5, #ec4899);
       -webkit-background-clip: text;
@@ -289,7 +289,7 @@
 
     .title-area p {
       margin: 2px 0 0;
-      font-size: clamp(0.7rem, 1.7vmin, 0.85rem);
+      font-size: clamp(0.68rem, 1.65vmin, 0.84rem);
       color: var(--muted);
     }
 
@@ -349,6 +349,11 @@
       height: 18px;
       accent-color: var(--primary);
       cursor: pointer;
+    }
+
+    .radical-tag {
+      color: #7c3aed;
+      font-weight: 800;
     }
 
     .attempts-badge {
@@ -769,7 +774,7 @@
 
     <div class="welcome-card">
       <div class="xmas-badge">🎄 Presente de Natal ✨</div>
-      <h2 class="welcome-title">Senha das Frutas</h2>
+      <h2 class="welcome-title">Descubra a Sequência das Cores</h2>
 
       <p class="welcome-text">
         Este é um <strong>presente de Natal</strong> para as crianças e adolescentes, elaborado pela <strong>Diretoria de Saúde da Polícia Militar do Rio Grande do Norte</strong>.
@@ -851,8 +856,8 @@
   <main class="app">
     <header>
       <div class="title-area">
-        <h1>Senha das Frutas</h1>
-        <p>Descubra as 4 frutas secretas em até 6 chances</p>
+        <h1>Descubra a Sequência das Cores</h1>
+        <p>Descubra as 4 cores secretas em até 6 chances</p>
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="home-btn" title="Tela inicial" aria-label="Voltar para a tela inicial">🏠</button>
@@ -865,14 +870,14 @@
     <div class="mode-bar">
       <label class="mode-toggle">
         <input type="checkbox" id="allow-duplicates" />
-        <span>Permitir frutas repetidas</span>
+        <span>Permitir cores repetidas <span class="radical-tag">(Modo Radical 😎)</span></span>
       </label>
       <span class="attempts-badge" id="attempts-badge" aria-live="polite">Tentativa 1/6</span>
     </div>
 
     <section class="top-panel">
-      <div class="secret-bar" aria-label="Senha secreta">
-        <span class="secret-label" id="secret-label">SENHA</span>
+      <div class="secret-bar" aria-label="Sequência secreta">
+        <span class="secret-label" id="secret-label">SEQUÊNCIA</span>
         <div class="secret-slots" id="secret-slots"></div>
       </div>
 
@@ -880,7 +885,7 @@
         <span class="mascot-emoji" id="mascot-emoji" role="img" aria-label="Mascote sorrindo">😊</span>
         <div class="mascot-text">
           <span class="mascot-mood" id="mascot-mood">Vamos lá!</span>
-          <span class="mascot-sub" id="mascot-sub">Escolha 4 frutas</span>
+          <span class="mascot-sub" id="mascot-sub">Escolha 4 cores</span>
         </div>
       </div>
     </section>
@@ -893,17 +898,17 @@
     </div>
 
     <section class="controls" id="controls">
-      <div class="palette" id="palette" aria-label="Paleta de frutas disponíveis"></div>
+      <div class="palette" id="palette" aria-label="Paleta de cores disponíveis"></div>
       <div class="action-btns">
-        <button class="btn btn-clear" id="clear-btn" aria-label="Apagar última fruta">⌫ Apagar</button>
+        <button class="btn btn-clear" id="clear-btn" aria-label="Apagar última cor">⌫ Apagar</button>
         <button class="btn btn-submit" id="submit-btn" disabled>Testar Tentativa</button>
       </div>
       <div class="legend">
         <span class="legend-item">
-          <span class="peg exact legend-peg" aria-hidden="true">✓</span> Fruta e posição certas
+          <span class="peg exact legend-peg" aria-hidden="true">✓</span> Cor e posição certas
         </span>
         <span class="legend-item">
-          <span class="peg partial legend-peg" aria-hidden="true">•</span> Fruta certa, lugar errado
+          <span class="peg partial legend-peg" aria-hidden="true">•</span> Cor certa, lugar errado
         </span>
       </div>
     </section>
@@ -913,27 +918,27 @@
   <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="modal">
       <h2 id="help-title">Como Jogar 🎯</h2>
-      <p>O computador escondeu uma sequência secreta de <strong>4 frutas</strong> (escolhidas entre 6 frutas coloridas). Você tem <strong>6 chances</strong> para adivinhar!</p>
+      <p>O computador escondeu uma sequência secreta de <strong>4 cores</strong> (representadas por 6 frutinhas coloridas). Você tem <strong>6 chances</strong> para adivinhar!</p>
       <ul>
-        <li>Toque nas frutas abaixo (ou use as teclas <strong>1 a 6</strong> no computador) para preencher a linha atual.</li>
-        <li>O mascote no topo muda de humor conforme você chega mais perto de acertar! Ativando <strong>Permitir frutas repetidas</strong>, ele entra no <strong>Modo Radical</strong> 😎.</li>
+        <li>Toque nas cores abaixo (ou use as teclas <strong>1 a 6</strong> no computador) para preencher a linha atual.</li>
+        <li>O mascote no topo muda de humor conforme você chega mais perto de acertar! Ativando <strong>Permitir cores repetidas</strong>, o jogo fica no <strong>Modo Radical</strong> 😎.</li>
         <li>Clique em <strong>Testar Tentativa</strong> para ver as dicas ao lado:</li>
       </ul>
       <div class="modal-example">
         <div class="legend-item">
           <span class="peg exact legend-peg">✓</span>
-          <span><strong>Verde (✓):</strong> fruta certa <em>na posição exata</em>.</span>
+          <span><strong>Verde (✓):</strong> cor certa <em>na posição exata</em>.</span>
         </div>
         <div class="legend-item">
           <span class="peg partial legend-peg">•</span>
-          <span><strong>Amarelo (•):</strong> fruta certa, mas <em>em outro lugar</em>.</span>
+          <span><strong>Amarelo (•):</strong> cor certa, mas <em>em outro lugar</em>.</span>
         </div>
         <div class="legend-item">
           <span class="peg legend-peg"></span>
-          <span><strong>Branco:</strong> essa fruta não está na senha.</span>
+          <span><strong>Branco:</strong> essa cor não está na sequência.</span>
         </div>
       </div>
-      <p style="font-size: 0.82rem; color: #64748b;">Os pinos de resposta <strong>não mostram a posição</strong> de qual fruta você acertou. Use a lógica para descobrir!</p>
+      <p style="font-size: 0.82rem; color: #64748b;">Os pinos de resposta <strong>não mostram a posição</strong> de qual cor você acertou. Use a lógica para descobrir!</p>
       <button class="btn btn-submit" id="close-help-btn" style="width: 100%; margin-top: 8px;">Entendi, vamos jogar!</button>
     </div>
   </div>
@@ -943,12 +948,12 @@
     const MAX_ATTEMPTS = 6;
 
     const FRUITS = [
-      { id: 0, name: 'Morango', emoji: '🍓', hex: '#fecaca', confetti: '#ef4444' },
-      { id: 1, name: 'Laranja', emoji: '🍊', hex: '#fed7aa', confetti: '#f97316' },
-      { id: 2, name: 'Banana',  emoji: '🍌', hex: '#fef08a', confetti: '#eab308' },
-      { id: 3, name: 'Pera',    emoji: '🍐', hex: '#bbf7d0', confetti: '#22c55e' },
-      { id: 4, name: 'Mirtilo', emoji: '🫐', hex: '#bfdbfe', confetti: '#3b82f6' },
-      { id: 5, name: 'Uva',     emoji: '🍇', hex: '#e9d5ff', confetti: '#a855f7' }
+      { id: 0, name: 'Vermelho (Maçã)',       emoji: '🍎', hex: '#fecaca', confetti: '#ef4444' },
+      { id: 1, name: 'Laranja',               emoji: '🍊', hex: '#fed7aa', confetti: '#f97316' },
+      { id: 2, name: 'Amarelo (Banana)',      emoji: '🍌', hex: '#fef08a', confetti: '#eab308' },
+      { id: 3, name: 'Verde (Maçã verde)',    emoji: '🍏', hex: '#bbf7d0', confetti: '#22c55e' },
+      { id: 4, name: 'Azul (Mirtilo)',        emoji: '🫐', hex: '#bfdbfe', confetti: '#3b82f6' },
+      { id: 5, name: 'Roxo (Uva)',            emoji: '🍇', hex: '#e9d5ff', confetti: '#a855f7' }
     ];
 
     let secret = [];
@@ -1037,12 +1042,12 @@
     }
 
     function updateMascot(exact = 0, partial = 0, state = 'playing') {
-      let emoji = '😊', mood = 'Vamos lá!', sub = 'Escolha 4 frutas';
+      let emoji = '😊', mood = 'Vamos lá!', sub = 'Escolha 4 cores';
       let bg = '#f1f5f9', border = '#cbd5e1', moodColor = '#854d0e', subColor = '#713f12';
 
       if (allowDuplicates) {
         if (state === 'start') {
-          emoji = '😎'; mood = 'Modo Radical!'; sub = 'Frutas repetem';
+          emoji = '😎'; mood = 'Modo Radical!'; sub = 'Cores repetem';
           bg = 'linear-gradient(135deg, #1e1b4b, #4c1d95)'; border = '#a855f7';
           moodColor = '#f5f3ff'; subColor = '#ddd6fe';
         } else if (state === 'win') {
@@ -1072,7 +1077,7 @@
             bg = 'linear-gradient(135deg, #1e293b, #334155)'; border = '#94a3b8';
             moodColor = '#f8fafc'; subColor = '#cbd5e1';
           } else if (total === 1) {
-            emoji = '🤨'; mood = 'Hum...'; sub = '1 fruta certa!';
+            emoji = '🤨'; mood = 'Hum...'; sub = '1 cor certa!';
             bg = 'linear-gradient(135deg, #3b0764, #581c87)'; border = '#a855f7';
             moodColor = '#f3e8ff'; subColor = '#e9d5ff';
           } else {
@@ -1083,7 +1088,7 @@
         }
       } else {
         if (state === 'start') {
-          emoji = '😊'; mood = 'Vamos lá!'; sub = 'Escolha 4 frutas';
+          emoji = '😊'; mood = 'Vamos lá!'; sub = 'Escolha 4 cores';
           bg = '#f1f5f9'; border = '#cbd5e1';
         } else if (state === 'win') {
           emoji = '🥳'; mood = 'AEEE!'; sub = 'Você venceu!';
@@ -1109,11 +1114,11 @@
             bg = '#e0f2fe'; border = '#38bdf8';
             moodColor = '#075985'; subColor = '#0369a1';
           } else if (total === 1) {
-            emoji = '🤔'; mood = 'Hum...'; sub = '1 fruta certa!';
+            emoji = '🤔'; mood = 'Hum...'; sub = '1 cor certa!';
             bg = '#e0e7ff'; border = '#818cf8';
             moodColor = '#3730a3'; subColor = '#4338ca';
           } else {
-            emoji = '😅'; mood = 'Ops!'; sub = 'Tente outras frutas';
+            emoji = '😅'; mood = 'Ops!'; sub = 'Tente outras cores';
             bg = '#f3e8ff'; border = '#c084fc';
             moodColor = '#6b21a8'; subColor = '#7e22ce';
           }
@@ -1181,7 +1186,7 @@
       gameOver = false;
       statusBanner.className = 'status-banner';
       controlsEl.style.display = 'flex';
-      secretLabelEl.textContent = 'SENHA';
+      secretLabelEl.textContent = 'SEQUÊNCIA';
       stopConfetti();
       updateMascot(0, 0, 'start');
       renderAll();
