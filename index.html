@@ -986,7 +986,7 @@
       { id: 1, name: 'Laranja',               emoji: '🍊', hex: '#fed7aa', confetti: '#f97316' },
       { id: 2, name: 'Amarelo (Banana)',      emoji: '🍌', hex: '#fef08a', confetti: '#eab308' },
       { id: 3, name: 'Verde (Maçã verde)',    emoji: '🍏', hex: '#bbf7d0', confetti: '#22c55e' },
-      { id: 4, name: 'Azul (Mirtilo)',        emoji: '#bfdbfe', confetti: '#3b82f6' },
+      { id: 4, name: 'Azul (Mirtilo)',        emoji: '🫐', hex: '#bfdbfe', confetti: '#3b82f6' },
       { id: 5, name: 'Roxo (Uva)',            emoji: '🍇', hex: '#e9d5ff', confetti: '#a855f7' }
     ];
 
@@ -1057,7 +1057,6 @@
       }
     }
 
-    // Desbloqueia o áudio no primeiro toque/clique do usuário (exigência de celular/Chrome/Safari)
     ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt => {
       window.addEventListener(evt, () => ensureAudio(), { once: true, passive: true });
     });
@@ -1081,7 +1080,6 @@
       } catch (e) {}
     }
 
-    // Som alegre ao escolher cada fruta (nota musical diferente para cada cor)
     function playFruitSound(fruitId) {
       const notes = [392.00, 440.00, 493.88, 523.25, 587.33, 659.25];
       const base = notes[fruitId % notes.length];
@@ -1089,7 +1087,6 @@
       playTone(base * 1.5, 0.10, 'sine', 0.03, 0.12);
     }
 
-    // Som suave ao apagar / trocar posição
     function playClickSound() {
       playTone(500, 0.08, 'sine', 0, 0.18);
     }
@@ -1099,29 +1096,24 @@
       playTone(220, 0.10, 'triangle', 0.05, 0.18);
     }
 
-    // Som ao testar e acertar ALGUMA coisa (parcial ou exato)
     function playHintSound(exact, partial) {
       if (exact > 0) {
-        // Som de "oba, acertou na mosca!"
         const steps = [523.25, 659.25, 783.99];
         const count = Math.min(exact + 1, 3);
         for (let i = 0; i < count; i++) {
           playTone(steps[i], 0.18, 'triangle', i * 0.09, 0.24);
         }
       } else if (partial > 0) {
-        // Som de "quase! cor certa, lugar errado"
         playTone(440, 0.14, 'sine', 0, 0.22);
         playTone(554.37, 0.16, 'sine', 0.09, 0.22);
       }
     }
 
-    // Som de erro quando não acerta NENHUMA cor na tentativa
     function playErrorSound() {
       playTone(220, 0.18, 'sawtooth', 0, 0.14);
       playTone(175, 0.26, 'sawtooth', 0.14, 0.14);
     }
 
-    // Fanfarra divertida ao acertar tudo!
     function playWinSound() {
       const fanfare = [
         { f: 523.25, d: 0.14, t: 0.00 },
@@ -1134,7 +1126,6 @@
       fanfare.forEach(n => playTone(n.f, n.d, 'triangle', n.t, 0.26));
     }
 
-    // Som cômico ao perder (acabaram as 6 tentativas)
     function playLoseSound() {
       const notes = [
         { f: 392.00, d: 0.22, t: 0.00 },
