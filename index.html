@@ -146,40 +146,42 @@
       animation: slideUpFade 0.9s ease 0.55s forwards;
     }
 
-    /* Bonequinho da Polícia Militar */
+    /* Bonequinho da Polícia Militar + Balão ao lado */
     .officer-stage {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 12px;
       margin: 4px 0;
       height: clamp(134px, 25vmin, 172px);
     }
 
     .speech-bubble {
-      position: absolute;
-      top: 4px;
-      right: -20px;
+      position: relative;
       background: #ffffff;
       color: #1e293b;
       font-weight: 900;
-      font-size: clamp(0.75rem, 1.9vmin, 0.92rem);
-      padding: 6px 12px;
+      font-size: clamp(0.82rem, 2.1vmin, 1rem);
+      padding: 8px 14px;
       border-radius: 16px;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
       animation: floatBubble 2s ease-in-out infinite;
       white-space: nowrap;
+      align-self: flex-start;
+      margin-top: 24px;
+      z-index: 3;
     }
 
     .speech-bubble::after {
       content: '';
       position: absolute;
-      bottom: -6px;
-      left: 16px;
+      left: -6px;
+      top: 50%;
       width: 12px;
       height: 12px;
       background: #ffffff;
-      transform: rotate(45deg);
+      transform: translateY(-50%) rotate(45deg);
     }
 
     .officer-svg {
@@ -188,6 +190,7 @@
       overflow: visible;
       filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.28));
       animation: officerBounce 2.6s ease-in-out infinite;
+      flex-shrink: 0;
     }
 
     .waving-arm {
@@ -784,9 +787,8 @@
         Enquanto aguarda o atendimento, o jovem — e até mesmo o adulto — pode exercitar a mente e se divertir!
       </p>
 
-      <!-- Bonequinho da Polícia Militar (Farda Operacional Parda e Boné Quadriculado) -->
+      <!-- Bonequinho da Polícia Militar + Balão de fala ao lado -->
       <div class="officer-stage" aria-hidden="true">
-        <div class="speech-bubble">Vem jogar! 👋</div>
         <svg class="officer-svg" viewBox="0 0 140 175" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <!-- Padrão quadriculado preto e branco para o boné militar -->
@@ -852,9 +854,6 @@
           <!-- Cabelo lateral -->
           <path d="M46 53 Q47 43 52 45 L50 56 Z" fill="#451a03" />
           <path d="M94 53 Q93 43 88 45 L90 56 Z" fill="#451a03" />
-          <!-- Orelhas -->
-          <circle cx="44" cy="61" r="5" fill="#f6ad55" stroke="#7c5338" stroke-width="1.2" />
-          <circle cx="96" cy="61" r="5" fill="#f6ad55" stroke="#7c5338" stroke-width="1.2" />
           <!-- Sobrancelhas -->
           <path d="M55 52 Q60 49 65 52" fill="none" stroke="#451a03" stroke-width="2.2" stroke-linecap="round" />
           <path d="M75 52 Q80 49 85 52" fill="none" stroke="#451a03" stroke-width="2.2" stroke-linecap="round" />
@@ -879,6 +878,8 @@
           <path d="M66 25 L74 25 L74 31 Q70 35 66 31 Z" fill="#d4af37" stroke="#4a3f2f" stroke-width="0.9" />
           <circle cx="70" cy="29" r="2" fill="#dc2626" />
         </svg>
+
+        <div class="speech-bubble">Vem jogar! 👋</div>
       </div>
 
       <button class="btn-play-now" id="start-game-btn">Jogar Agora ▶</button>
