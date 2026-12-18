@@ -1,874 +1,1488 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Senha das Cores</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fonte alegre e legível para crianças e adolescentes -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tone.js para efeitos sonoros sintetizados leves (sem arquivos externos) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <style>
-        body {
-            font-family: 'Fredoka', sans-serif;
-            background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #fef3c7 100%);
-            min-height: 100dvh;
-            touch-action: manipulation;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Senha das Frutas — Diretoria de Saúde da PMRN</title>
+  <style>
+    :root {
+      --bg-1: #eef2ff;
+      --bg-2: #fdf2f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --exact: #16a34a;
+      --partial: #eab308;
+      --slot-bg: #f1f5f9;
+      --shadow: 0 12px 30px rgba(30, 41, 59, 0.08);
+    }
 
-        /* Efeito 3D tátil para botões e peças */
-        .btn-3d {
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-        }
-        .btn-3d:active:not(:disabled) {
-            transform: translateY(3px) scale(0.97);
-            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15) !important;
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        .color-peg {
-            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.2), 0 4px 6px rgba(0,0,0,0.12);
-            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .color-peg:active {
-            transform: scale(0.9);
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      color: var(--text);
+    }
 
-        .active-row {
-            background: rgba(255, 255, 255, 0.95);
-            border: 3px solid #6366f1;
-            box-shadow: 0 8px 20px -4px rgba(99, 102, 241, 0.25);
-        }
+    /* ============ TELA INICIAL (BOAS-VINDAS) ============ */
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 52%, #065f46 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vmin, 32px);
+      text-align: center;
+      overflow: hidden;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
 
-        .inactive-row {
-            background: rgba(255, 255, 255, 0.55);
-            border: 2px solid transparent;
-        }
+    .welcome-screen.hidden {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
 
-        .slot-empty {
-            background: #e2e8f0;
-            box-shadow: inset 0 3px 5px rgba(0,0,0,0.12);
-        }
+    .bg-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
 
-        .slot-selected {
-            outline: 3px dashed #6366f1;
-            outline-offset: 2px;
-        }
+    .particle {
+      position: absolute;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.55);
+      animation: fall linear infinite;
+      user-select: none;
+    }
 
-        /* Animação de pulo ao colocar uma cor */
-        @keyframes popIn {
-            0% { transform: scale(0.4); opacity: 0; }
-            70% { transform: scale(1.15); }
-            100% { transform: scale(1); opacity: 1; }
-        }
-        .animate-pop {
-            animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.85; }
+      100% { transform: translateY(115vh) rotate(360deg); opacity: 0; }
+    }
 
-        /* Animação de tremor suave para erro/aviso */
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-        .animate-shake {
-            animation: shake 0.3s ease-in-out;
-        }
+    .welcome-card {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      padding: clamp(18px, 3.8vmin, 32px);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 2.2vmin, 16px);
+      animation: slideUpFade 0.8s ease forwards;
+    }
 
-        /* Canvas de confetes */
-        #confetti-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 100;
-        }
-    </style>
+    .xmas-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #dc2626, #b91c1c);
+      color: #fef08a;
+      font-size: clamp(0.75rem, 2vmin, 0.9rem);
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+      animation: pulseBadge 2.2s ease-in-out infinite;
+    }
+
+    .welcome-title {
+      margin: 0;
+      font-size: clamp(1.35rem, 4vmin, 2.1rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .welcome-text {
+      margin: 0;
+      font-size: clamp(0.88rem, 2.25vmin, 1.08rem);
+      line-height: 1.48;
+      color: #f1f5f9;
+      opacity: 0;
+      animation: slideUpFade 0.9s ease 0.25s forwards;
+    }
+
+    .welcome-text strong {
+      color: #fde047;
+    }
+
+    .welcome-sub {
+      margin: 0;
+      font-size: clamp(0.8rem, 2vmin, 0.96rem);
+      line-height: 1.45;
+      color: #e2e8f0;
+      opacity: 0;
+      animation: slideUpFade 0.9s ease 0.55s forwards;
+    }
+
+    /* Bonequinho da Polícia Militar */
+    .officer-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+      height: clamp(128px, 24vmin, 165px);
+    }
+
+    .speech-bubble {
+      position: absolute;
+      top: 4px;
+      right: -18px;
+      background: #ffffff;
+      color: #1e293b;
+      font-weight: 900;
+      font-size: clamp(0.75rem, 1.9vmin, 0.92rem);
+      padding: 6px 12px;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      animation: floatBubble 2s ease-in-out infinite;
+      white-space: nowrap;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 16px;
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      transform: rotate(45deg);
+    }
+
+    .officer-svg {
+      height: 100%;
+      width: auto;
+      overflow: visible;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.28));
+      animation: officerBounce 2.6s ease-in-out infinite;
+    }
+
+    .waving-arm {
+      transform-origin: 48px 92px;
+      animation: waveHand 1.1s ease-in-out infinite;
+    }
+
+    .btn-play-now {
+      margin-top: 4px;
+      border: none;
+      border-radius: 18px;
+      padding: clamp(12px, 2.2vmin, 16px) clamp(28px, 6vmin, 42px);
+      font-size: clamp(1rem, 2.8vmin, 1.25rem);
+      font-weight: 900;
+      color: #1e293b;
+      background: linear-gradient(90deg, #fde047, #fb923c);
+      box-shadow: 0 8px 24px rgba(251, 146, 60, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s;
+      animation: pulsePlay 2s ease-in-out infinite;
+    }
+
+    .btn-play-now:hover { filter: brightness(1.06); }
+    .btn-play-now:active { transform: scale(0.95); }
+
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes pulsePlay {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes officerBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes waveHand {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-22deg); }
+      75% { transform: rotate(10deg); }
+    }
+
+    /* ============ ÁREA DO JOGO ============ */
+    .app {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      padding: clamp(8px, 2vmin, 18px);
+      gap: clamp(6px, 1.4vmin, 12px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      body { padding: 16px; }
+      .app {
+        height: calc(100dvh - 32px);
+        border-radius: 24px;
+      }
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .title-area h1 {
+      margin: 0;
+      font-size: clamp(1.1rem, 3.1vmin, 1.6rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, #4f46e5, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .title-area p {
+      margin: 2px 0 0;
+      font-size: clamp(0.7rem, 1.7vmin, 0.85rem);
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      width: clamp(34px, 5.2vmin, 42px);
+      height: clamp(34px, 5.2vmin, 42px);
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: clamp(0.95rem, 2.3vmin, 1.15rem);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .icon-btn:hover { background: #eef2ff; }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn:focus-visible, .btn:focus-visible, .fruit-btn:focus-visible, .slot:focus-visible {
+      outline: 3px solid #6366f1;
+      outline-offset: 2px;
+    }
+
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 10px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mode-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(0.75rem, 1.9vmin, 0.9rem);
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mode-toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .attempts-badge {
+      font-size: clamp(0.72rem, 1.8vmin, 0.85rem);
+      font-weight: 700;
+      color: var(--primary);
+      background: #eef2ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .top-panel {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: clamp(6px, 1.5vmin, 12px);
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+
+    .secret-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1e293b;
+      color: #fff;
+      border-radius: 16px;
+      padding: clamp(6px, 1.5vmin, 12px) clamp(10px, 2vmin, 16px);
+      gap: 8px;
+    }
+
+    .secret-label {
+      font-size: clamp(0.68rem, 1.7vmin, 0.84rem);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      opacity: 0.92;
+    }
+
+    .secret-slots {
+      display: flex;
+      gap: clamp(5px, 1.2vmin, 10px);
+    }
+
+    .secret-slot {
+      width: clamp(28px, 5vmin, 42px);
+      height: clamp(28px, 5vmin, 42px);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px dashed rgba(255, 255, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 2.6vmin, 1.35rem);
+      line-height: 1;
+    }
+
+    .secret-slot.revealed {
+      border-style: solid;
+      border-color: rgba(255, 255, 255, 0.9);
+      animation: popIn 0.35s ease;
+    }
+
+    .mascot-card {
+      background: linear-gradient(135deg, #fef9c3, #ffedd5);
+      border: 2px solid #fde047;
+      border-radius: 16px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: clamp(124px, 27vw, 195px);
+      justify-content: center;
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .mascot-emoji {
+      font-size: clamp(1.7rem, 4.8vmin, 2.5rem);
+      line-height: 1;
+      transition: transform 0.25s ease;
+    }
+
+    .mascot-emoji.bounce {
+      animation: bounceEmoji 0.45s ease;
+    }
+
+    .mascot-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .mascot-mood {
+      font-size: clamp(0.68rem, 1.6vmin, 0.8rem);
+      font-weight: 800;
+      color: #854d0e;
+    }
+
+    .mascot-sub {
+      font-size: clamp(0.6rem, 1.35vmin, 0.72rem);
+      color: #713f12;
+      font-weight: 600;
+    }
+
+    .board {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(4px, 1vmin, 8px);
+    }
+
+    .row {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(4px, 0.9vmin, 8px) clamp(8px, 1.8vmin, 14px);
+      gap: 8px;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .row.active {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .row-num {
+      width: 22px;
+      font-size: clamp(0.8rem, 2vmin, 1rem);
+      font-weight: 800;
+      color: var(--muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .row.active .row-num { color: var(--primary); }
+
+    .guess-slots {
+      display: flex;
+      gap: clamp(8px, 2.2vmin, 18px);
+      flex: 1;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    .slot {
+      height: 86%;
+      max-height: 58px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: var(--slot-bg);
+      border: 2.5px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      transition: transform 0.12s, border-color 0.15s;
+      padding: 0;
+      font-size: clamp(1.25rem, 3.8vmin, 1.95rem);
+      line-height: 1;
+    }
+
+    .row.active .slot { cursor: pointer; }
+
+    .row.active .slot.selected-cursor {
+      border-color: var(--primary);
+      border-style: solid;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.22);
+    }
+
+    .slot.filled {
+      border-style: solid;
+      border-color: rgba(0, 0, 0, 0.18);
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14), 0 3px 6px rgba(0, 0, 0, 0.08);
+      animation: popIn 0.18s ease;
+    }
+
+    .feedback {
+      height: 86%;
+      max-height: 54px;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: clamp(3px, 0.6vmin, 5px);
+      place-items: center;
+      padding: clamp(3px, 0.6vmin, 5px);
+      background: #e2e8f0;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .peg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.55rem, 1.3vmin, 0.78rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .peg.exact {
+      background: var(--exact);
+      border-color: #15803d;
+      animation: popIn 0.25s ease;
+    }
+
+    .peg.partial {
+      background: var(--partial);
+      border-color: #ca8a04;
+      color: #713f12;
+      animation: popIn 0.25s ease;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1.2vmin, 10px);
+      flex-shrink: 0;
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: clamp(6px, 1.5vmin, 12px);
+    }
+
+    .fruit-btn {
+      width: 100%;
+      height: clamp(48px, 7.8vmin, 66px);
+      border-radius: 14px;
+      border: 2.5px solid rgba(0, 0, 0, 0.14);
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.16), 0 4px 8px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, opacity 0.15s;
+      padding: 0;
+      font-size: clamp(1.55rem, 4.4vmin, 2.25rem);
+      line-height: 1;
+    }
+
+    .fruit-btn:active { transform: scale(0.92); }
+    .fruit-btn:disabled { opacity: 0.28; cursor: not-allowed; box-shadow: none; }
+
+    .action-btns {
+      display: grid;
+      grid-template-columns: 1fr 1.8fr;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: clamp(10px, 1.8vmin, 14px) 16px;
+      font-size: clamp(0.88rem, 2.2vmin, 1.05rem);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-clear {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-submit:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: clamp(0.7rem, 1.6vmin, 0.82rem);
+      color: var(--muted);
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-peg {
+      width: 15px;
+      height: 15px;
+      font-size: 9px;
+    }
+
+    .status-banner {
+      display: none;
+      text-align: center;
+      padding: 12px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 2.2vmin, 1.05rem);
+      animation: popIn 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .status-banner.win {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 2px solid #86efac;
+    }
+
+    .status-banner.lose {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 2px solid #fca5a5;
+    }
+
+    .btn-restart {
+      margin-top: 8px;
+      background: #1e293b;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 22px;
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      animation: popIn 0.22s ease;
+    }
+
+    .modal h2 { margin: 0 0 10px; font-size: 1.2rem; }
+    .modal p, .modal li { font-size: 0.9rem; color: #334155; line-height: 1.45; }
+    .modal ul { padding-left: 18px; margin: 8px 0 14px; }
+
+    .modal-example {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes bounceEmoji {
+      0% { transform: scale(0.75) rotate(-8deg); }
+      50% { transform: scale(1.22) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+  </style>
 </head>
-<body class="flex flex-col items-center justify-between text-slate-800 overflow-x-hidden">
+<body>
+  <canvas id="confetti-canvas"></canvas>
 
-    <!-- Canvas para animação de confetes -->
-    <canvas id="confetti-canvas"></canvas>
+  <!-- TELA INICIAL ANIMADA -->
+  <section class="welcome-screen" id="welcome-screen" aria-label="Boas-vindas">
+    <div class="bg-particles" id="bg-particles" aria-hidden="true"></div>
 
-    <!-- Cabeçalho Superior -->
-    <header class="w-full max-w-md px-3 pt-3 pb-2 flex items-center justify-between gap-2 z-10">
-        <div class="flex items-center gap-2">
-            <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                </svg>
-            </div>
-            <div>
-                <h1 class="text-xl sm:text-2xl font-bold leading-none text-indigo-900">Senha das Cores</h1>
-                <p class="text-xs font-medium text-indigo-600/90 mt-0.5">Descubra as 4 cores!</p>
-            </div>
-        </div>
+    <div class="welcome-card">
+      <div class="xmas-badge">🎄 Presente de Natal ✨</div>
+      <h2 class="welcome-title">Senha das Frutas</h2>
 
-        <div class="flex items-center gap-1.5">
-            <!-- Botão Como Jogar -->
-            <button id="btn-help" aria-label="Como Jogar" class="btn-3d w-10 h-10 rounded-xl bg-white text-indigo-600 border-2 border-indigo-100 shadow-sm flex items-center justify-center font-bold text-lg hover:bg-indigo-50">
-                ?
-            </button>
-            <!-- Botão Som (Mutar/Desmutar) -->
-            <button id="btn-sound" aria-label="Alternar Som" class="btn-3d w-10 h-10 rounded-xl bg-white text-indigo-600 border-2 border-indigo-100 shadow-sm flex items-center justify-center hover:bg-indigo-50">
-                <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
-                </svg>
-                <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
-                </svg>
-            </button>
-            <!-- Botão Reiniciar -->
-            <button id="btn-restart-top" aria-label="Novo Jogo" class="btn-3d w-10 h-10 rounded-xl bg-white text-emerald-600 border-2 border-emerald-100 shadow-sm flex items-center justify-center hover:bg-emerald-50">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                </svg>
-            </button>
-        </div>
+      <p class="welcome-text">
+        Este é um <strong>presente de Natal</strong> para as crianças e adolescentes, elaborado pela <strong>Diretoria de Saúde da Polícia Militar do Rio Grande do Norte</strong>.
+      </p>
+
+      <p class="welcome-sub">
+        Enquanto aguarda o atendimento, o jovem — e até mesmo o adulto — pode exercitar a mente e se divertir!
+      </p>
+
+      <!-- Bonequinho da Polícia Militar de Farda Branca animado -->
+      <div class="officer-stage" aria-hidden="true">
+        <div class="speech-bubble">Vem jogar! 👋</div>
+        <svg class="officer-svg" viewBox="0 0 140 175" xmlns="http://www.w3.org/2000/svg">
+          <!-- Sombra -->
+          <ellipse cx="70" cy="164" rx="34" ry="7" fill="rgba(0,0,0,0.28)" />
+          <!-- Pernas (calça branca da farda) -->
+          <rect x="52" y="128" width="14" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+          <rect x="74" y="128" width="14" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+          <!-- Botas -->
+          <rect x="49" y="149" width="19" height="11" rx="5" fill="#0f172a" />
+          <rect x="72" y="149" width="19" height="11" rx="5" fill="#0f172a" />
+          <!-- Corpo / Farda Branca -->
+          <rect x="44" y="84" width="52" height="50" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+          <!-- Cinto -->
+          <rect x="44" y="114" width="52" height="8" rx="2" fill="#0f172a" />
+          <rect x="64" y="113" width="12" height="10" rx="2" fill="#facc15" />
+          <!-- Bolsos e distintivo -->
+          <rect x="51" y="96" width="13" height="11" rx="2" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8" />
+          <rect x="76" y="96" width="13" height="11" rx="2" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8" />
+          <circle cx="82.5" cy="91" r="4" fill="#facc15" stroke="#ca8a04" stroke-width="0.6" />
+          <!-- Gravata -->
+          <polygon points="70,84 65,92 70,104 75,92" fill="#1e293b" />
+          <!-- Gola -->
+          <polygon points="58,84 70,92 82,84" fill="#e2e8f0" />
+
+          <!-- Braço esquerdo (farda branca) -->
+          <g>
+            <rect x="88" y="88" width="14" height="34" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" transform="rotate(-12 95 92)" />
+            <circle cx="100" cy="122" r="7" fill="#fbd38d" />
+          </g>
+
+          <!-- Braço direito acenando (farda branca) -->
+          <g class="waving-arm">
+            <rect x="36" y="54" width="14" height="40" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" transform="rotate(-24 44 88)" />
+            <circle cx="31" cy="54" r="8" fill="#fbd38d" />
+          </g>
+
+          <!-- Cabeça -->
+          <circle cx="70" cy="58" r="26" fill="#fbd38d" />
+          <!-- Orelhas -->
+          <circle cx="44" cy="59" r="5" fill="#f6ad55" />
+          <circle cx="96" cy="59" r="5" fill="#f6ad55" />
+          <!-- Olhos -->
+          <circle cx="60" cy="56" r="3.8" fill="#1e293b" />
+          <circle cx="80" cy="56" r="3.8" fill="#1e293b" />
+          <circle cx="61.2" cy="54.8" r="1.2" fill="#ffffff" />
+          <circle cx="81.2" cy="54.8" r="1.2" fill="#ffffff" />
+          <!-- Bochechas -->
+          <circle cx="53" cy="64" r="4" fill="rgba(244, 63, 94, 0.25)" />
+          <circle cx="87" cy="64" r="4" fill="rgba(244, 63, 94, 0.25)" />
+          <!-- Sorriso -->
+          <path d="M59 66 Q70 76 81 66" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" />
+
+          <!-- Quepe da Polícia Militar (branco com pala escura) -->
+          <path d="M40 42 Q70 18 100 42 L95 48 L45 48 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+          <rect x="44" y="38" width="52" height="7" rx="2" fill="#facc15" />
+          <path d="M42 46 Q70 54 98 46 L94 42 L46 42 Z" fill="#0f172a" />
+          <!-- Brasão no quepe -->
+          <circle cx="70" cy="31" r="5.5" fill="#facc15" />
+          <circle cx="70" cy="31" r="2.8" fill="#dc2626" />
+        </svg>
+      </div>
+
+      <button class="btn-play-now" id="start-game-btn">Jogar Agora ▶</button>
+    </div>
+  </section>
+
+  <!-- ÁREA DO JOGO -->
+  <main class="app">
+    <header>
+      <div class="title-area">
+        <h1>Senha das Frutas</h1>
+        <p>Descubra as 4 frutas secretas em até 6 chances</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="home-btn" title="Tela inicial" aria-label="Voltar para a tela inicial">🏠</button>
+        <button class="icon-btn" id="sound-btn" title="Ligar/Desligar som" aria-label="Ligar ou desligar som">🔊</button>
+        <button class="icon-btn" id="help-btn" title="Como jogar" aria-label="Como jogar">?</button>
+        <button class="icon-btn" id="new-game-btn" title="Novo jogo" aria-label="Começar novo jogo">↻</button>
+      </div>
     </header>
 
-    <!-- Barra de Modo de Jogo (Sem repetir / Com repetição) -->
-    <div class="w-full max-w-md px-3 mb-2 flex items-center justify-between gap-2">
-        <div class="flex items-center bg-white/80 backdrop-blur-sm p-1 rounded-2xl shadow-sm border border-white w-full">
-            <button id="mode-no-repeat" class="flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
-                Sem repetir cores
-            </button>
-            <button id="mode-repeat" class="flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-indigo-50">
-                Pode repetir cores
-            </button>
-        </div>
+    <div class="mode-bar">
+      <label class="mode-toggle">
+        <input type="checkbox" id="allow-duplicates" />
+        <span>Permitir frutas repetidas</span>
+      </label>
+      <span class="attempts-badge" id="attempts-badge" aria-live="polite">Tentativa 1/6</span>
     </div>
 
-    <!-- Área Principal: Senha Secreta + Tabuleiro -->
-    <main class="flex-1 w-full max-w-md px-3 flex flex-col justify-start gap-2 pb-44 sm:pb-48">
-        <!-- Caixa da Senha Secreta -->
-        <div class="w-full bg-indigo-900 rounded-2xl p-2.5 flex items-center justify-between shadow-lg border-2 border-indigo-700">
-            <span class="text-xs sm:text-sm font-semibold text-indigo-200 uppercase tracking-wider pl-1">Senha Secreta</span>
-            <div id="secret-display" class="flex items-center gap-2">
-                <!-- Preenchido via JS -->
-            </div>
+    <section class="top-panel">
+      <div class="secret-bar" aria-label="Senha secreta">
+        <span class="secret-label" id="secret-label">SENHA</span>
+        <div class="secret-slots" id="secret-slots"></div>
+      </div>
+
+      <div class="mascot-card" id="mascot-card" aria-live="polite">
+        <span class="mascot-emoji" id="mascot-emoji" role="img" aria-label="Mascote sorrindo">😊</span>
+        <div class="mascot-text">
+          <span class="mascot-mood" id="mascot-mood">Vamos lá!</span>
+          <span class="mascot-sub" id="mascot-sub">Escolha 4 frutas</span>
         </div>
+      </div>
+    </section>
 
-        <!-- Aviso flutuante sutil (substitui alert) -->
-        <div id="toast-msg" class="hidden w-full text-center py-1.5 px-3 rounded-xl bg-amber-100 border border-amber-300 text-amber-800 text-xs sm:text-sm font-semibold shadow-sm transition-all">
-        </div>
+    <section class="board" id="board" aria-label="Tabuleiro de tentativas"></section>
 
-        <!-- Tabuleiro das 6 Tentativas -->
-        <div id="board" class="flex flex-col gap-2 w-full">
-            <!-- As 6 linhas serão geradas via JavaScript -->
-        </div>
-    </main>
-
-    <!-- Barra Inferior Fixa: Paleta de Cores + Botões de Ação -->
-    <footer class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-indigo-100 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] z-20">
-        <div class="w-full max-w-md mx-auto px-3 pt-3 pb-3 sm:pb-4 flex flex-col gap-2.5">
-            <!-- Paleta das 6 Cores com formas de acessibilidade -->
-            <div id="color-palette" class="grid grid-cols-6 gap-2 sm:gap-2.5">
-                <!-- Gerado via JS -->
-            </div>
-
-            <!-- Botões Apagar e Confirmar -->
-            <div class="grid grid-cols-5 gap-2">
-                <button id="btn-erase" class="btn-3d col-span-2 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm sm:text-base shadow-[0_4px_0_#94a3b8] flex items-center justify-center gap-1.5">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"/>
-                    </svg>
-                    Apagar
-                </button>
-                <button id="btn-submit" disabled class="btn-3d col-span-3 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none bg-emerald-500 hover:bg-emerald-600 text-white shadow-[0_4px_0_#047857]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    Confirmar
-                </button>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Modal: Como Jogar -->
-    <div id="modal-help" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-4 border-indigo-100 max-h-[90dvh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-2xl font-bold text-indigo-900">Como Jogar 🎯</h2>
-                <button id="btn-close-help" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 flex items-center justify-center">✕</button>
-            </div>
-
-            <div class="space-y-3 text-sm sm:text-base text-slate-700">
-                <p>Seu objetivo é descobrir a <strong>senha secreta de 4 cores</strong> em até <strong>6 tentativas</strong>!</p>
-
-                <div class="bg-indigo-50 rounded-2xl p-3 space-y-2.5 border border-indigo-100">
-                    <p class="font-bold text-indigo-900 text-sm">O que significam as dicas ao lado?</p>
-
-                    <div class="flex items-center gap-3">
-                        <div class="w-7 h-7 rounded-full bg-emerald-500 border-2 border-emerald-700 flex items-center justify-center text-white shrink-0 shadow-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                            </svg>
-                        </div>
-                        <span class="text-xs sm:text-sm"><strong>Verde com check:</strong> uma cor está certa e na <strong>posição exata</strong>!</span>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <div class="w-7 h-7 rounded-full bg-amber-400 border-2 border-amber-600 flex items-center justify-center text-amber-900 shrink-0 shadow-sm font-bold text-sm">
-                            ~
-                        </div>
-                        <span class="text-xs sm:text-sm"><strong>Amarelo:</strong> uma cor existe na senha, mas está em <strong>outro lugar</strong>.</span>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <div class="w-7 h-7 rounded-full bg-slate-200 border-2 border-slate-300 shrink-0"></div>
-                        <span class="text-xs sm:text-sm"><strong>Cinza vazio:</strong> essa cor não está na senha.</span>
-                    </div>
-                </div>
-
-                <p class="text-xs sm:text-sm bg-amber-50 text-amber-800 p-2.5 rounded-xl border border-amber-200">
-                    <strong>Dica:</strong> A ordem das bolinhas de dica <strong>não</strong> mostra qual posição é a certa. Use a lógica para descobrir!
-                </p>
-
-                <p class="text-xs sm:text-sm text-slate-500">
-                    Você pode tocar em qualquer bolinha da sua tentativa atual para trocá-la ou removê-la antes de confirmar.
-                </p>
-            </div>
-
-            <button id="btn-start-playing" class="btn-3d mt-4 w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg shadow-[0_4px_0_#3730a3]">
-                Entendi, vamos jogar!
-            </button>
-        </div>
+    <div class="status-banner" id="status-banner" role="alert">
+      <div id="status-text"></div>
+      <button class="btn-restart" id="banner-restart-btn">Jogar Novamente</button>
     </div>
 
-    <!-- Modal: Fim de Jogo (Vitória / Derrota) -->
-    <div id="modal-end" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-indigo-100 text-center">
-            <div id="end-emoji" class="text-6xl mb-2">🎉</div>
-            <h2 id="end-title" class="text-2xl sm:text-3xl font-bold text-indigo-900 mb-1">Você conseguiu!</h2>
-            <p id="end-subtitle" class="text-sm sm:text-base text-slate-600 mb-4">Você descobriu a senha secreta!</p>
+    <section class="controls" id="controls">
+      <div class="palette" id="palette" aria-label="Paleta de frutas disponíveis"></div>
+      <div class="action-btns">
+        <button class="btn btn-clear" id="clear-btn" aria-label="Apagar última fruta">⌫ Apagar</button>
+        <button class="btn btn-submit" id="submit-btn" disabled>Testar Tentativa</button>
+      </div>
+      <div class="legend">
+        <span class="legend-item">
+          <span class="peg exact legend-peg" aria-hidden="true">✓</span> Fruta e posição certas
+        </span>
+        <span class="legend-item">
+          <span class="peg partial legend-peg" aria-hidden="true">•</span> Fruta certa, lugar errado
+        </span>
+      </div>
+    </section>
+  </main>
 
-            <div class="bg-slate-100 rounded-2xl p-3 mb-5 border border-slate-200">
-                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">A senha secreta era:</p>
-                <div id="end-secret-colors" class="flex items-center justify-center gap-3">
-                    <!-- Cores reveladas -->
-                </div>
-            </div>
-
-            <button id="btn-play-again" class="btn-3d w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-lg shadow-[0_4px_0_#047857]">
-                Jogar Novamente
-            </button>
+  <!-- Modal de Regras -->
+  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal">
+      <h2 id="help-title">Como Jogar 🎯</h2>
+      <p>O computador escondeu uma sequência secreta de <strong>4 frutas</strong> (escolhidas entre 6 frutas coloridas). Você tem <strong>6 chances</strong> para adivinhar!</p>
+      <ul>
+        <li>Toque nas frutas abaixo (ou use as teclas <strong>1 a 6</strong> no computador) para preencher a linha atual.</li>
+        <li>O mascote no topo muda de humor conforme você chega mais perto de acertar! Ativando <strong>Permitir frutas repetidas</strong>, ele entra no <strong>Modo Radical</strong> 😎.</li>
+        <li>Clique em <strong>Testar Tentativa</strong> para ver as dicas ao lado:</li>
+      </ul>
+      <div class="modal-example">
+        <div class="legend-item">
+          <span class="peg exact legend-peg">✓</span>
+          <span><strong>Verde (✓):</strong> fruta certa <em>na posição exata</em>.</span>
         </div>
+        <div class="legend-item">
+          <span class="peg partial legend-peg">•</span>
+          <span><strong>Amarelo (•):</strong> fruta certa, mas <em>em outro lugar</em>.</span>
+        </div>
+        <div class="legend-item">
+          <span class="peg legend-peg"></span>
+          <span><strong>Branco:</strong> essa fruta não está na senha.</span>
+        </div>
+      </div>
+      <p style="font-size: 0.82rem; color: #64748b;">Os pinos de resposta <strong>não mostram a posição</strong> de qual fruta você acertou. Use a lógica para descobrir!</p>
+      <button class="btn btn-submit" id="close-help-btn" style="width: 100%; margin-top: 8px;">Entendi, vamos jogar!</button>
     </div>
+  </div>
 
-    <script>
-        // Definição das 6 cores com alto contraste e formas geométricas para acessibilidade (daltonismo)
-        const COLORS = [
-            {
-                id: 'red',
-                name: 'Vermelho',
-                bg: '#ef4444',
-                border: '#b91c1c',
-                icon: `<circle cx="12" cy="12" r="5" fill="rgba(255,255,255,0.9)" />` // Círculo
-            },
-            {
-                id: 'blue',
-                name: 'Azul',
-                bg: '#3b82f6',
-                border: '#1d4ed8',
-                icon: `<rect x="7" y="7" width="10" height="10" rx="2" fill="rgba(255,255,255,0.9)" />` // Quadrado
-            },
-            {
-                id: 'green',
-                name: 'Verde',
-                bg: '#22c55e',
-                border: '#15803d',
-                icon: `<polygon points="12,5 19,18 5,18" fill="rgba(255,255,255,0.9)" />` // Triângulo
-            },
-            {
-                id: 'yellow',
-                name: 'Amarelo',
-                bg: '#facc15',
-                border: '#a16207',
-                icon: `<polygon points="12,4 14.4,9.2 20,9.8 15.8,13.6 17,19.2 12,16.2 7,19.2 8.2,13.6 4,9.8 9.6,9.2" fill="rgba(120,53,15,0.85)" />` // Estrela
-            },
-            {
-                id: 'purple',
-                name: 'Roxo',
-                bg: '#a855f7',
-                border: '#7e22ce',
-                icon: `<polygon points="12,4 20,12 12,20 4,12" fill="rgba(255,255,255,0.9)" />` // Losango
-            },
-            {
-                id: 'orange',
-                name: 'Laranja',
-                bg: '#f97316',
-                border: '#c2410c',
-                icon: `<path d="M12 4.5C9.5 4.5 7.5 6.5 7.5 9c0 4 4.5 9.5 4.5 9.5s4.5-5.5 4.5-9.5c0-2.5-2-4.5-4.5-4.5z" fill="rgba(255,255,255,0.9)"/>` // Gota/Coração
-            }
-        ];
+  <script>
+    const CODE_LENGTH = 4;
+    const MAX_ATTEMPTS = 6;
 
-        const MAX_ATTEMPTS = 6;
-        const CODE_LENGTH = 4;
+    const FRUITS = [
+      { id: 0, name: 'Morango', emoji: '🍓', hex: '#fecaca', confetti: '#ef4444' },
+      { id: 1, name: 'Laranja', emoji: '🍊', hex: '#fed7aa', confetti: '#f97316' },
+      { id: 2, name: 'Banana',  emoji: '🍌', hex: '#fef08a', confetti: '#eab308' },
+      { id: 3, name: 'Pera',    emoji: '🍐', hex: '#bbf7d0', confetti: '#22c55e' },
+      { id: 4, name: 'Mirtilo', emoji: '🫐', hex: '#bfdbfe', confetti: '#3b82f6' },
+      { id: 5, name: 'Uva',     emoji: '🍇', hex: '#e9d5ff', confetti: '#a855f7' }
+    ];
 
-        // Estado do Jogo
-        let secretCode = [];
-        let attempts = []; // Array de { guess: [colorId|null...], feedback: { exact: 0, partial: 0 } | null }
-        let currentRow = 0;
-        let selectedSlot = null; // Permite clicar em uma posição específica para trocar
-        let allowRepeats = false; // Padrão: sem repetir (mais fácil para crianças)
-        let gameOver = false;
-        let soundEnabled = true;
+    let secret = [];
+    let guesses = [];
+    let currentGuess = Array(CODE_LENGTH).fill(null);
+    let activeSlot = 0;
+    let gameOver = false;
+    let allowDuplicates = false;
+    let soundEnabled = true;
+    let audioCtx = null;
 
-        // Sintetizador leve com Tone.js
-        let synth = null;
-        function ensureAudio() {
-            if (!soundEnabled) return;
-            try {
-                if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
-                    Tone.start();
-                }
-                if (!synth && typeof Tone !== 'undefined') {
-                    synth = new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: 'triangle' },
-                        envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.2 }
-                    }).toDestination();
-                    synth.volume.value = -10;
-                }
-            } catch (e) {
-                console.warn('Áudio indisponível:', e);
-            }
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const startGameBtn = document.getElementById('start-game-btn');
+    const homeBtn = document.getElementById('home-btn');
+    const bgParticles = document.getElementById('bg-particles');
+
+    const secretSlotsEl = document.getElementById('secret-slots');
+    const secretLabelEl = document.getElementById('secret-label');
+    const boardEl = document.getElementById('board');
+    const paletteEl = document.getElementById('palette');
+    const submitBtn = document.getElementById('submit-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const newGameBtn = document.getElementById('new-game-btn');
+    const bannerRestartBtn = document.getElementById('banner-restart-btn');
+    const statusBanner = document.getElementById('status-banner');
+    const statusText = document.getElementById('status-text');
+    const controlsEl = document.getElementById('controls');
+    const attemptsBadge = document.getElementById('attempts-badge');
+    const duplicatesCheckbox = document.getElementById('allow-duplicates');
+    const soundBtn = document.getElementById('sound-btn');
+    const helpBtn = document.getElementById('help-btn');
+    const helpModal = document.getElementById('help-modal');
+    const closeHelpBtn = document.getElementById('close-help-btn');
+
+    const mascotCard = document.getElementById('mascot-card');
+    const mascotEmoji = document.getElementById('mascot-emoji');
+    const mascotMood = document.getElementById('mascot-mood');
+    const mascotSub = document.getElementById('mascot-sub');
+
+    const symbols = ['✨', '❄️', '⭐', '🎄'];
+    for (let i = 0; i < 18; i++) {
+      const span = document.createElement('span');
+      span.className = 'particle';
+      span.textContent = symbols[i % symbols.length];
+      span.style.left = Math.random() * 100 + '%';
+      span.style.fontSize = (12 + Math.random() * 14) + 'px';
+      span.style.animationDuration = (7 + Math.random() * 8) + 's';
+      span.style.animationDelay = (Math.random() * 6) + 's';
+      bgParticles.appendChild(span);
+    }
+
+    startGameBtn.addEventListener('click', () => {
+      welcomeScreen.classList.add('hidden');
+      playTone(523.25, 0.12, 'triangle');
+      playTone(659.25, 0.15, 'triangle', 0.1);
+    });
+
+    homeBtn.addEventListener('click', () => {
+      welcomeScreen.classList.remove('hidden');
+    });
+
+    function playTone(freq, duration = 0.1, type = 'sine', delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playWinSound() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.22, 'triangle', i * 0.1));
+    }
+
+    function playLoseSound() {
+      [330, 293.66, 246.94].forEach((f, i) => playTone(f, 0.22, 'sine', i * 0.14));
+    }
+
+    function updateMascot(exact = 0, partial = 0, state = 'playing') {
+      let emoji = '😊', mood = 'Vamos lá!', sub = 'Escolha 4 frutas';
+      let bg = '#f1f5f9', border = '#cbd5e1', moodColor = '#854d0e', subColor = '#713f12';
+
+      if (allowDuplicates) {
+        if (state === 'start') {
+          emoji = '😎'; mood = 'Modo Radical!'; sub = 'Frutas repetem';
+          bg = 'linear-gradient(135deg, #1e1b4b, #4c1d95)'; border = '#a855f7';
+          moodColor = '#f5f3ff'; subColor = '#ddd6fe';
+        } else if (state === 'win') {
+          emoji = '👑'; mood = 'MITOU!!'; sub = 'Venceu o radical!';
+          bg = 'linear-gradient(135deg, #facc15, #f97316)'; border = '#eab308';
+          moodColor = '#422006'; subColor = '#713f12';
+        } else if (state === 'lose') {
+          emoji = '💀'; mood = 'Que pedreira!'; sub = 'Tente de novo!';
+          bg = 'linear-gradient(135deg, #450a0a, #7f1d1d)'; border = '#ef4444';
+          moodColor = '#fee2e2'; subColor = '#fecaca';
+        } else {
+          const total = exact + partial;
+          if (exact === 3) {
+            emoji = '⚡'; mood = 'LENDÁRIO!!'; sub = 'Falta só 1!';
+            bg = 'linear-gradient(135deg, #f97316, #dc2626)'; border = '#fb923c';
+            moodColor = '#fff'; subColor = '#ffedd5';
+          } else if (total === 4 || (exact === 2 && partial >= 1)) {
+            emoji = '😎'; mood = 'Sinistro!!'; sub = 'Tá voando!';
+            bg = 'linear-gradient(135deg, #312e81, #7c3aed)'; border = '#c084fc';
+            moodColor = '#f5f3ff'; subColor = '#e9d5ff';
+          } else if (exact === 2 || total === 3) {
+            emoji = '😏'; mood = 'Tá dominando!'; sub = 'Mandou bem';
+            bg = 'linear-gradient(135deg, #0f172a, #1d4ed8)'; border = '#60a5fa';
+            moodColor = '#eff6ff'; subColor = '#bfdbfe';
+          } else if (exact === 1 || total === 2) {
+            emoji = '🧐'; mood = 'Boa pista!'; sub = 'Olho nas repetidas';
+            bg = 'linear-gradient(135deg, #1e293b, #334155)'; border = '#94a3b8';
+            moodColor = '#f8fafc'; subColor = '#cbd5e1';
+          } else if (total === 1) {
+            emoji = '🤨'; mood = 'Hum...'; sub = '1 fruta certa!';
+            bg = 'linear-gradient(135deg, #3b0764, #581c87)'; border = '#a855f7';
+            moodColor = '#f3e8ff'; subColor = '#e9d5ff';
+          } else {
+            emoji = '🤯'; mood = 'Eita!'; sub = 'Dificultou né?';
+            bg = 'linear-gradient(135deg, #1f2937, #4b5563)'; border = '#9ca3af';
+            moodColor = '#f9fafb'; subColor = '#d1d5db';
+          }
         }
-
-        function playSound(type) {
-            if (!soundEnabled) return;
-            ensureAudio();
-            if (!synth) return;
-            try {
-                const now = Tone.now();
-                if (type === 'pick') {
-                    synth.triggerAttackRelease('C5', '16n', now);
-                } else if (type === 'erase') {
-                    synth.triggerAttackRelease('G4', '16n', now);
-                } else if (type === 'submit') {
-                    synth.triggerAttackRelease('E5', '16n', now);
-                    synth.triggerAttackRelease('G5', '16n', now + 0.06);
-                } else if (type === 'win') {
-                    synth.triggerAttackRelease('C5', '8n', now);
-                    synth.triggerAttackRelease('E5', '8n', now + 0.12);
-                    synth.triggerAttackRelease('G5', '8n', now + 0.24);
-                    synth.triggerAttackRelease('C6', '4n', now + 0.36);
-                } else if (type === 'lose') {
-                    synth.triggerAttackRelease('E4', '8n', now);
-                    synth.triggerAttackRelease('D4', '8n', now + 0.18);
-                    synth.triggerAttackRelease('C4', '4n', now + 0.36);
-                } else if (type === 'warn') {
-                    synth.triggerAttackRelease('A3', '16n', now);
-                }
-            } catch (e) {}
+      } else {
+        if (state === 'start') {
+          emoji = '😊'; mood = 'Vamos lá!'; sub = 'Escolha 4 frutas';
+          bg = '#f1f5f9'; border = '#cbd5e1';
+        } else if (state === 'win') {
+          emoji = '🥳'; mood = 'AEEE!'; sub = 'Você venceu!';
+          bg = '#dcfce7'; border = '#4ade80';
+          moodColor = '#166534'; subColor = '#15803d';
+        } else if (state === 'lose') {
+          emoji = '😭'; mood = 'Que pena!'; sub = 'Tente de novo!';
+          bg = '#fee2e2'; border = '#f87171';
+          moodColor = '#991b1b'; subColor = '#b91c1c';
+        } else {
+          const total = exact + partial;
+          if (exact === 3) {
+            emoji = '🔥'; mood = 'QUASE LÁ!'; sub = 'Falta só 1!';
+            bg = '#ffedd5'; border = '#fb923c';
+          } else if (total === 4 || (exact === 2 && partial >= 1)) {
+            emoji = '🤩'; mood = 'Muito perto!'; sub = 'Incrível!';
+            bg = '#fef08a'; border = '#facc15';
+          } else if (exact === 2 || total === 3) {
+            emoji = '😄'; mood = 'Tá esquentando!'; sub = 'Continue assim';
+            bg = '#fef9c3'; border = '#eab308';
+          } else if (exact === 1 || total === 2) {
+            emoji = '🙂'; mood = 'Bom caminho!'; sub = 'Já pegou pista';
+            bg = '#e0f2fe'; border = '#38bdf8';
+            moodColor = '#075985'; subColor = '#0369a1';
+          } else if (total === 1) {
+            emoji = '🤔'; mood = 'Hum...'; sub = '1 fruta certa!';
+            bg = '#e0e7ff'; border = '#818cf8';
+            moodColor = '#3730a3'; subColor = '#4338ca';
+          } else {
+            emoji = '😅'; mood = 'Ops!'; sub = 'Tente outras frutas';
+            bg = '#f3e8ff'; border = '#c084fc';
+            moodColor = '#6b21a8'; subColor = '#7e22ce';
+          }
         }
+      }
 
-        // Auxiliar para obter objeto da cor pelo id
-        function getColorById(id) {
-            return COLORS.find(c => c.id === id);
+      mascotEmoji.textContent = emoji;
+      mascotEmoji.setAttribute('aria-label', `${mood} ${sub}`);
+      mascotMood.textContent = mood;
+      mascotSub.textContent = sub;
+      mascotMood.style.color = moodColor;
+      mascotSub.style.color = subColor;
+      mascotCard.style.background = bg;
+      mascotCard.style.borderColor = border;
+
+      mascotEmoji.classList.remove('bounce');
+      void mascotEmoji.offsetWidth;
+      mascotEmoji.classList.add('bounce');
+    }
+
+    function generateSecret() {
+      if (allowDuplicates) {
+        return Array.from({ length: CODE_LENGTH }, () => Math.floor(Math.random() * FRUITS.length));
+      } else {
+        const pool = FRUITS.map(f => f.id);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
         }
+        return pool.slice(0, CODE_LENGTH);
+      }
+    }
 
-        // Renderiza o SVG do ícone de uma cor
-        function createPegContent(color, sizeClass = 'w-6 h-6') {
-            return `
-                <svg class="${sizeClass} pointer-events-none" viewBox="0 0 24 24">
-                    ${color.icon}
-                </svg>
-            `;
+    function evaluateGuess(guess, target) {
+      let exact = 0;
+      let partial = 0;
+      const targetRest = [];
+      const guessRest = [];
+
+      for (let i = 0; i < CODE_LENGTH; i++) {
+        if (guess[i] === target[i]) {
+          exact++;
+        } else {
+          targetRest.push(target[i]);
+          guessRest.push(guess[i]);
         }
+      }
 
-        // Exibe aviso sutil
-        let toastTimer = null;
-        function showToast(message) {
-            const toast = document.getElementById('toast-msg');
-            toast.textContent = message;
-            toast.classList.remove('hidden');
-            toast.classList.add('animate-shake');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('animate-shake');
-            }, 2200);
+      for (const g of guessRest) {
+        const idx = targetRest.indexOf(g);
+        if (idx !== -1) {
+          partial++;
+          targetRest.splice(idx, 1);
         }
+      }
+      return { exact, partial };
+    }
 
-        // Gera uma nova senha secreta
-        function generateSecret() {
-            const pool = COLORS.map(c => c.id);
-            secretCode = [];
-            if (allowRepeats) {
-                for (let i = 0; i < CODE_LENGTH; i++) {
-                    const idx = Math.floor(Math.random() * pool.length);
-                    secretCode.push(pool[idx]);
-                }
-            } else {
-                // Embaralha e pega os 4 primeiros
-                for (let i = pool.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [pool[i], pool[j]] = [pool[j], pool[i]];
-                }
-                secretCode = pool.slice(0, CODE_LENGTH);
-            }
+    function initGame() {
+      allowDuplicates = duplicatesCheckbox.checked;
+      secret = generateSecret();
+      guesses = [];
+      currentGuess = Array(CODE_LENGTH).fill(null);
+      activeSlot = 0;
+      gameOver = false;
+      statusBanner.className = 'status-banner';
+      controlsEl.style.display = 'flex';
+      secretLabelEl.textContent = 'SENHA';
+      stopConfetti();
+      updateMascot(0, 0, 'start');
+      renderAll();
+    }
+
+    function renderSecret() {
+      secretSlotsEl.innerHTML = '';
+      for (let i = 0; i < CODE_LENGTH; i++) {
+        const div = document.createElement('div');
+        div.className = 'secret-slot' + (gameOver ? ' revealed' : '');
+        if (gameOver) {
+          const f = FRUITS[secret[i]];
+          div.style.background = f.hex;
+          div.textContent = f.emoji;
+          div.setAttribute('aria-label', f.name);
+        } else {
+          div.textContent = '?';
         }
+        secretSlotsEl.appendChild(div);
+      }
+    }
 
-        // Inicializa/Reinicia o jogo
-        function initGame() {
-            generateSecret();
-            attempts = Array.from({ length: MAX_ATTEMPTS }, () => ({
-                guess: [null, null, null, null],
-                feedback: null
-            }));
-            currentRow = 0;
-            selectedSlot = null;
-            gameOver = false;
-            stopConfetti();
+    function renderBoard() {
+      boardEl.innerHTML = '';
+      const currentRowIndex = guesses.length;
 
-            document.getElementById('modal-end').classList.add('hidden');
-            document.getElementById('modal-end').classList.remove('flex');
+      for (let r = 0; r < MAX_ATTEMPTS; r++) {
+        const row = document.createElement('div');
+        const isCurrent = !gameOver && r === currentRowIndex;
+        const isPast = r < currentRowIndex;
+        row.className = 'row' + (isCurrent ? ' active' : '');
 
-            renderSecretBar(false);
-            renderBoard();
-            renderPalette();
-            updateSubmitButton();
-        }
+        const num = document.createElement('div');
+        num.className = 'row-num';
+        num.textContent = r + 1;
+        row.appendChild(num);
 
-        // Renderiza a barra da senha secreta no topo
-        function renderSecretBar(reveal) {
-            const container = document.getElementById('secret-display');
-            container.innerHTML = '';
-            for (let i = 0; i < CODE_LENGTH; i++) {
-                const peg = document.createElement('div');
-                if (reveal) {
-                    const color = getColorById(secretCode[i]);
-                    peg.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center color-peg animate-pop';
-                    peg.style.backgroundColor = color.bg;
-                    peg.style.border = `2px solid ${color.border}`;
-                    peg.innerHTML = createPegContent(color, 'w-5 h-5');
-                } else {
-                    peg.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-indigo-700 border-2 border-indigo-500 flex items-center justify-center text-indigo-300 font-bold text-lg shadow-inner';
-                    peg.textContent = '?';
-                }
-                container.appendChild(peg);
-            }
-        }
+        const slotsWrap = document.createElement('div');
+        slotsWrap.className = 'guess-slots';
 
-        // Renderiza a paleta de cores na barra inferior
-        function renderPalette() {
-            const palette = document.getElementById('color-palette');
-            palette.innerHTML = '';
-            const currentGuess = attempts[currentRow]?.guess || [];
+        for (let s = 0; s < CODE_LENGTH; s++) {
+          const slot = document.createElement(isCurrent ? 'button' : 'div');
+          slot.className = 'slot';
+          if (isCurrent) slot.type = 'button';
 
-            COLORS.forEach(color => {
-                const btn = document.createElement('button');
-                const isUsedAndNoRepeat = !allowRepeats && currentGuess.includes(color.id) && (selectedSlot === null || currentGuess[selectedSlot] !== color.id);
+          let fruitId = null;
+          if (isPast) fruitId = guesses[r].fruits[s];
+          if (isCurrent) fruitId = currentGuess[s];
 
-                btn.className = `color-peg w-full aspect-square max-h-14 rounded-2xl flex flex-col items-center justify-center relative ${isUsedAndNoRepeat ? 'opacity-40 scale-95' : 'hover:scale-105'}`;
-                btn.style.backgroundColor = color.bg;
-                btn.style.border = `3px solid ${color.border}`;
-                btn.setAttribute('aria-label', color.name);
-                btn.title = color.name;
-                btn.innerHTML = createPegContent(color, 'w-7 h-7 sm:w-8 sm:h-8');
+          if (fruitId !== null) {
+            const f = FRUITS[fruitId];
+            slot.classList.add('filled');
+            slot.style.background = f.hex;
+            slot.textContent = f.emoji;
+            slot.setAttribute('aria-label', `Posição ${s + 1}: ${f.name}`);
+          } else if (isCurrent) {
+            slot.setAttribute('aria-label', `Posição ${s + 1}: vazia`);
+          }
 
-                btn.addEventListener('click', () => handleColorPick(color.id));
-                palette.appendChild(btn);
+          if (isCurrent) {
+            if (s === activeSlot) slot.classList.add('selected-cursor');
+            slot.addEventListener('click', () => {
+              if (currentGuess[s] !== null && activeSlot === s) {
+                currentGuess[s] = null;
+                playTone(260, 0.06);
+              } else {
+                activeSlot = s;
+                playTone(400, 0.05);
+              }
+              renderBoard();
+              renderPalette();
+              updateButtons();
             });
+          }
+
+          slotsWrap.appendChild(slot);
+        }
+        row.appendChild(slotsWrap);
+
+        const fb = document.createElement('div');
+        fb.className = 'feedback';
+        const exactCount = isPast ? guesses[r].exact : 0;
+        const partialCount = isPast ? guesses[r].partial : 0;
+        if (isPast) {
+          fb.setAttribute('aria-label', `${exactCount} exatos e ${partialCount} fora de posição`);
         }
 
-        // Renderiza o tabuleiro vertical de 6 tentativas
-        function renderBoard() {
-            const board = document.getElementById('board');
-            board.innerHTML = '';
-
-            // Mostra de cima para baixo (Tentativa 1 até 6)
-            for (let r = 0; r < MAX_ATTEMPTS; r++) {
-                const isActive = !gameOver && r === currentRow;
-                const rowData = attempts[r];
-
-                const rowEl = document.createElement('div');
-                rowEl.className = `w-full rounded-2xl p-2 sm:p-2.5 flex items-center justify-between gap-2 transition-all ${isActive ? 'active-row' : 'inactive-row'}`;
-
-                // Número da tentativa
-                const numEl = document.createElement('div');
-                numEl.className = `w-6 text-center font-bold text-sm sm:text-base shrink-0 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`;
-                numEl.textContent = r + 1;
-                rowEl.appendChild(numEl);
-
-                // 4 slots de cores
-                const slotsWrap = document.createElement('div');
-                slotsWrap.className = 'flex items-center gap-2 sm:gap-3 flex-1 justify-center';
-
-                for (let c = 0; c < CODE_LENGTH; c++) {
-                    const colorId = rowData.guess[c];
-                    const slot = document.createElement('button');
-                    slot.type = 'button';
-                    const isSelected = isActive && selectedSlot === c;
-
-                    if (colorId) {
-                        const color = getColorById(colorId);
-                        slot.className = `w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center color-peg ${isSelected ? 'slot-selected' : ''} ${isActive ? 'cursor-pointer hover:scale-105' : 'cursor-default'}`;
-                        slot.style.backgroundColor = color.bg;
-                        slot.style.border = `3px solid ${color.border}`;
-                        slot.innerHTML = createPegContent(color, 'w-6 h-6');
-                    } else {
-                        slot.className = `w-11 h-11 sm:w-12 sm:h-12 rounded-full slot-empty flex items-center justify-center ${isSelected ? 'slot-selected' : ''} ${isActive ? 'cursor-pointer hover:bg-slate-300/70' : 'cursor-default'}`;
-                    }
-
-                    if (isActive) {
-                        slot.addEventListener('click', () => handleSlotClick(c));
-                    } else {
-                        slot.disabled = true;
-                    }
-                    slotsWrap.appendChild(slot);
-                }
-                rowEl.appendChild(slotsWrap);
-
-                // Indicadores de feedback (grade 2x2 de pinos)
-                const feedbackGrid = document.createElement('div');
-                feedbackGrid.className = 'grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1.5 rounded-xl shrink-0';
-
-                const exact = rowData.feedback ? rowData.feedback.exact : 0;
-                const partial = rowData.feedback ? rowData.feedback.partial : 0;
-
-                for (let p = 0; p < CODE_LENGTH; p++) {
-                    const pin = document.createElement('div');
-                    if (p < exact) {
-                        // Cor e posição certas (verde vibrante com check)
-                        pin.className = 'w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-emerald-500 border-2 border-emerald-700 flex items-center justify-center text-white shadow-sm';
-                        pin.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
-                        pin.title = 'Cor e posição certas!';
-                    } else if (p < exact + partial) {
-                        // Cor certa, posição errada (amarelo vibrante)
-                        pin.className = 'w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-amber-400 border-2 border-amber-600 flex items-center justify-center text-amber-950 font-bold text-xs shadow-sm leading-none';
-                        pin.textContent = '~';
-                        pin.title = 'Cor certa, posição errada';
-                    } else {
-                        // Vazio / erro
-                        pin.className = 'w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-slate-300/80 border border-slate-400/50';
-                    }
-                    feedbackGrid.appendChild(pin);
-                }
-
-                rowEl.appendChild(feedbackGrid);
-                board.appendChild(rowEl);
-            }
+        for (let p = 0; p < CODE_LENGTH; p++) {
+          const peg = document.createElement('div');
+          peg.className = 'peg';
+          if (p < exactCount) {
+            peg.classList.add('exact');
+            peg.textContent = '✓';
+          } else if (p < exactCount + partialCount) {
+            peg.classList.add('partial');
+            peg.textContent = '•';
+          }
+          fb.appendChild(peg);
         }
+        row.appendChild(fb);
 
-        // Ao clicar em uma cor da paleta inferior
-        function handleColorPick(colorId) {
-            if (gameOver) return;
-            const guess = attempts[currentRow].guess;
+        boardEl.appendChild(row);
+      }
+    }
 
-            // Determina em qual posição colocar
-            let targetIndex = selectedSlot;
-            if (targetIndex === null) {
-                targetIndex = guess.indexOf(null);
-            }
-            if (targetIndex === -1) {
-                showToast('Linha cheia! Toque em uma cor acima para trocar.');
-                playSound('warn');
-                return;
-            }
+    function renderPalette() {
+      paletteEl.innerHTML = '';
+      FRUITS.forEach((f) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fruit-btn';
+        btn.style.background = f.hex;
+        btn.textContent = f.emoji;
+        btn.setAttribute('aria-label', `Escolher ${f.name}`);
+        btn.title = `${f.name} (tecla ${f.id + 1})`;
 
-            // Verifica regra de não repetir cores
-            if (!allowRepeats && guess.includes(colorId) && guess[targetIndex] !== colorId) {
-                showToast('No modo sem repetir, escolha outra cor!');
-                playSound('warn');
-                return;
-            }
+        const alreadyUsed = !allowDuplicates && currentGuess.includes(f.id) && currentGuess[activeSlot] !== f.id;
+        btn.disabled = gameOver || alreadyUsed;
 
-            guess[targetIndex] = colorId;
-            selectedSlot = null;
-            playSound('pick');
-            renderBoard();
-            renderPalette();
-            updateSubmitButton();
+        btn.addEventListener('click', () => pickFruit(f.id));
+        paletteEl.appendChild(btn);
+      });
+    }
+
+    function pickFruit(fruitId) {
+      if (gameOver) return;
+      if (!allowDuplicates && currentGuess.includes(fruitId) && currentGuess[activeSlot] !== fruitId) return;
+
+      currentGuess[activeSlot] = fruitId;
+      playTone(320 + fruitId * 65, 0.08, 'sine');
+
+      const nextEmpty = currentGuess.findIndex((val, idx) => idx > activeSlot && val === null);
+      if (nextEmpty !== -1) {
+        activeSlot = nextEmpty;
+      } else {
+        const anyEmpty = currentGuess.indexOf(null);
+        if (anyEmpty !== -1) activeSlot = anyEmpty;
+      }
+
+      renderBoard();
+      renderPalette();
+      updateButtons();
+    }
+
+    function updateButtons() {
+      const filledCount = currentGuess.filter(v => v !== null).length;
+      submitBtn.disabled = gameOver || filledCount < CODE_LENGTH;
+      clearBtn.disabled = gameOver || filledCount === 0;
+      const attemptNum = Math.min(guesses.length + 1, MAX_ATTEMPTS);
+      attemptsBadge.textContent = gameOver ? 'Fim de jogo' : `Tentativa ${attemptNum}/${MAX_ATTEMPTS}`;
+    }
+
+    function clearLast() {
+      if (gameOver) return;
+      if (currentGuess[activeSlot] !== null) {
+        currentGuess[activeSlot] = null;
+      } else {
+        for (let i = CODE_LENGTH - 1; i >= 0; i--) {
+          if (currentGuess[i] !== null) {
+            currentGuess[i] = null;
+            activeSlot = i;
+            break;
+          }
         }
+      }
+      playTone(220, 0.06);
+      renderBoard();
+      renderPalette();
+      updateButtons();
+    }
 
-        // Ao clicar em um slot da linha ativa (para trocar ou remover)
-        function handleSlotClick(index) {
-            if (gameOver) return;
-            const guess = attempts[currentRow].guess;
+    function submitGuess() {
+      if (gameOver || currentGuess.includes(null)) return;
 
-            if (selectedSlot === index) {
-                // Clicou duas vezes no mesmo: limpa a posição
-                guess[index] = null;
-                selectedSlot = null;
-                playSound('erase');
-            } else if (guess[index] !== null) {
-                // Seleciona para trocar (ou limpar se clicar de novo)
-                selectedSlot = index;
-                playSound('pick');
-            } else {
-                // Seleciona slot vazio para preencher
-                selectedSlot = index;
-            }
-            renderBoard();
-            renderPalette();
-            updateSubmitButton();
-        }
+      const { exact, partial } = evaluateGuess(currentGuess, secret);
+      guesses.push({ fruits: [...currentGuess], exact, partial });
 
-        // Botão Apagar (desfazer última cor ou a selecionada)
-        function handleErase() {
-            if (gameOver) return;
-            const guess = attempts[currentRow].guess;
+      if (exact === CODE_LENGTH) {
+        gameOver = true;
+        secretLabelEl.textContent = 'ACERTOU!';
+        statusBanner.className = 'status-banner win';
+        statusText.textContent = allowDuplicates
+          ? `👑 MITOU! Você venceu o Modo Radical em ${guesses.length} ${guesses.length === 1 ? 'tentativa' : 'tentativas'}!`
+          : `🎉 Parabéns! Você acertou em ${guesses.length} ${guesses.length === 1 ? 'tentativa' : 'tentativas'}!`;
+        controlsEl.style.display = 'none';
+        updateMascot(exact, partial, 'win');
+        playWinSound();
+        startConfetti();
+      } else if (guesses.length >= MAX_ATTEMPTS) {
+        gameOver = true;
+        secretLabelEl.textContent = 'ERA ESSA:';
+        statusBanner.className = 'status-banner lose';
+        statusText.textContent = '😕 Quase lá! Suas 6 tentativas acabaram.';
+        controlsEl.style.display = 'none';
+        updateMascot(exact, partial, 'lose');
+        playLoseSound();
+      } else {
+        currentGuess = Array(CODE_LENGTH).fill(null);
+        activeSlot = 0;
+        updateMascot(exact, partial, 'playing');
+        playTone(440 + exact * 90, 0.12, 'triangle');
+      }
 
-            if (selectedSlot !== null && guess[selectedSlot] !== null) {
-                guess[selectedSlot] = null;
-                selectedSlot = null;
-                playSound('erase');
-            } else {
-                // Encontra o último slot preenchido
-                for (let i = CODE_LENGTH - 1; i >= 0; i--) {
-                    if (guess[i] !== null) {
-                        guess[i] = null;
-                        playSound('erase');
-                        break;
-                    }
-                }
-            }
-            renderBoard();
-            renderPalette();
-            updateSubmitButton();
-        }
+      renderAll();
+    }
 
-        // Habilita ou desabilita o botão Confirmar
-        function updateSubmitButton() {
-            const btn = document.getElementById('btn-submit');
-            const guess = attempts[currentRow]?.guess || [];
-            const isFull = guess.every(c => c !== null);
-            btn.disabled = gameOver || !isFull;
-        }
+    function renderAll() {
+      renderSecret();
+      renderBoard();
+      renderPalette();
+      updateButtons();
+    }
 
-        // Calcula o feedback (exatos e parciais) corretamente mesmo com cores repetidas
-        function calculateFeedback(guess, secret) {
-            let exact = 0;
-            let partial = 0;
-            const secretLeft = [];
-            const guessLeft = [];
+    submitBtn.addEventListener('click', submitGuess);
+    clearBtn.addEventListener('click', clearLast);
+    newGameBtn.addEventListener('click', initGame);
+    bannerRestartBtn.addEventListener('click', initGame);
+    duplicatesCheckbox.addEventListener('change', initGame);
 
-            // Primeiro conta acertos exatos (cor e posição)
-            for (let i = 0; i < CODE_LENGTH; i++) {
-                if (guess[i] === secret[i]) {
-                    exact++;
-                } else {
-                    secretLeft.push(secret[i]);
-                    guessLeft.push(guess[i]);
-                }
-            }
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+    });
 
-            // Depois conta cores certas em posições erradas
-            for (let i = 0; i < guessLeft.length; i++) {
-                const idx = secretLeft.indexOf(guessLeft[i]);
-                if (idx !== -1) {
-                    partial++;
-                    secretLeft.splice(idx, 1);
-                }
-            }
+    helpBtn.addEventListener('click', () => helpModal.classList.add('open'));
+    closeHelpBtn.addEventListener('click', () => helpModal.classList.remove('open'));
+    helpModal.addEventListener('click', (e) => {
+      if (e.target === helpModal) helpModal.classList.remove('open');
+    });
 
-            return { exact, partial };
-        }
+    document.addEventListener('keydown', (e) => {
+      if (!welcomeScreen.classList.contains('hidden')) {
+        if (e.key === 'Enter') startGameBtn.click();
+        return;
+      }
+      if (helpModal.classList.contains('open')) {
+        if (e.key === 'Escape') helpModal.classList.remove('open');
+        return;
+      }
+      if (gameOver) return;
+      if (e.key >= '1' && e.key <= '6') {
+        pickFruit(parseInt(e.key, 10) - 1);
+      } else if (e.key === 'Backspace') {
+        clearLast();
+      } else if (e.key === 'Enter' && !submitBtn.disabled) {
+        submitGuess();
+      }
+    });
 
-        // Envia a tentativa atual
-        function handleSubmit() {
-            if (gameOver) return;
-            const guess = attempts[currentRow].guess;
-            if (guess.some(c => c === null)) return;
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnim = null;
 
-            const feedback = calculateFeedback(guess, secretCode);
-            attempts[currentRow].feedback = feedback;
-            selectedSlot = null;
+    function startConfetti() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      confettiPieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 7 + Math.random() * 6,
+        h: 10 + Math.random() * 6,
+        color: FRUITS[Math.floor(Math.random() * FRUITS.length)].confetti,
+        vy: 3 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vrot: -6 + Math.random() * 12
+      }));
 
-            if (feedback.exact === CODE_LENGTH) {
-                // Vitória!
-                gameOver = true;
-                playSound('win');
-                renderSecretBar(true);
-                renderBoard();
-                updateSubmitButton();
-                startConfetti();
-                setTimeout(() => showEndModal(true), 450);
-            } else if (currentRow === MAX_ATTEMPTS - 1) {
-                // Fim das 6 tentativas (Derrota gentil)
-                gameOver = true;
-                playSound('lose');
-                renderSecretBar(true);
-                renderBoard();
-                updateSubmitButton();
-                setTimeout(() => showEndModal(false), 450);
-            } else {
-                // Próxima tentativa
-                playSound('submit');
-                currentRow++;
-                renderBoard();
-                renderPalette();
-                updateSubmitButton();
-            }
-        }
-
-        // Exibe modal de Vitória ou Derrota
-        function showEndModal(won) {
-            const modal = document.getElementById('modal-end');
-            const emoji = document.getElementById('end-emoji');
-            const title = document.getElementById('end-title');
-            const subtitle = document.getElementById('end-subtitle');
-            const btn = document.getElementById('btn-play-again');
-            const secretContainer = document.getElementById('end-secret-colors');
-
-            if (won) {
-                emoji.textContent = '🎉';
-                title.textContent = 'Parabéns! Você venceu!';
-                subtitle.textContent = `Você acertou na ${currentRow + 1}ª tentativa!`;
-                btn.textContent = 'Jogar Novamente';
-            } else {
-                emoji.textContent = '😊';
-                title.textContent = 'Quase lá!';
-                subtitle.textContent = 'Não desanime! Na próxima você consegue descobrir.';
-                btn.textContent = 'Tentar de Novo';
-            }
-
-            secretContainer.innerHTML = '';
-            secretCode.forEach(colorId => {
-                const color = getColorById(colorId);
-                const peg = document.createElement('div');
-                peg.className = 'w-11 h-11 rounded-full flex items-center justify-center color-peg';
-                peg.style.backgroundColor = color.bg;
-                peg.style.border = `3px solid ${color.border}`;
-                peg.innerHTML = createPegContent(color, 'w-6 h-6');
-                secretContainer.appendChild(peg);
-            });
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        // Alternância de modo (Sem repetir / Pode repetir)
-        function setRepeatMode(repeat) {
-            if (allowRepeats === repeat) return;
-            allowRepeats = repeat;
-
-            const btnNo = document.getElementById('mode-no-repeat');
-            const btnYes = document.getElementById('mode-repeat');
-
-            if (!allowRepeats) {
-                btnNo.className = 'flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
-                btnYes.className = 'flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-indigo-50';
-            } else {
-                btnYes.className = 'flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
-                btnNo.className = 'flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-indigo-50';
-            }
-
-            initGame();
-            showToast(allowRepeats ? 'Novo jogo: pode repetir cores!' : 'Novo jogo: sem repetir cores!');
-        }
-
-        // Sistema simples e leve de Confetes em Canvas
-        let confettiAnimation = null;
-        let confettiParticles = [];
-
-        function startConfetti() {
-            const canvas = document.getElementById('confetti-canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-
-            const palette = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#a855f7', '#f97316'];
-            confettiParticles = [];
-
-            for (let i = 0; i < 110; i++) {
-                confettiParticles.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * -canvas.height,
-                    w: Math.random() * 10 + 6,
-                    h: Math.random() * 8 + 4,
-                    color: palette[Math.floor(Math.random() * palette.length)],
-                    speedY: Math.random() * 3.5 + 2.5,
-                    speedX: Math.random() * 2 - 1,
-                    rotation: Math.random() * 360,
-                    rotationSpeed: Math.random() * 8 - 4
-                });
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                confettiParticles.forEach(p => {
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate((p.rotation * Math.PI) / 180);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                    ctx.restore();
-
-                    p.y += p.speedY;
-                    p.x += p.speedX;
-                    p.rotation += p.rotationSpeed;
-
-                    if (p.y > canvas.height + 20) {
-                        p.y = -20;
-                        p.x = Math.random() * canvas.width;
-                    }
-                });
-                confettiAnimation = requestAnimationFrame(draw);
-            }
-            draw();
-        }
-
-        function stopConfetti() {
-            if (confettiAnimation) {
-                cancelAnimationFrame(confettiAnimation);
-                confettiAnimation = null;
-            }
-            const canvas = document.getElementById('confetti-canvas');
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-
-        // Eventos dos botões
-        document.getElementById('btn-erase').addEventListener('click', handleErase);
-        document.getElementById('btn-submit').addEventListener('click', handleSubmit);
-        document.getElementById('btn-play-again').addEventListener('click', initGame);
-        document.getElementById('btn-restart-top').addEventListener('click', initGame);
-
-        document.getElementById('mode-no-repeat').addEventListener('click', () => setRepeatMode(false));
-        document.getElementById('mode-repeat').addEventListener('click', () => setRepeatMode(true));
-
-        // Controle de Som
-        document.getElementById('btn-sound').addEventListener('click', () => {
-            soundEnabled = !soundEnabled;
-            document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
-            document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
-            if (soundEnabled) playSound('pick');
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiPieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vrot;
+          if (p.y > canvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
         });
+        confettiAnim = requestAnimationFrame(loop);
+      }
+      loop();
+      setTimeout(stopConfetti, 5500);
+    }
 
-        // Modal Como Jogar
-        const modalHelp = document.getElementById('modal-help');
-        document.getElementById('btn-help').addEventListener('click', () => {
-            modalHelp.classList.remove('hidden');
-            modalHelp.classList.add('flex');
-        });
-        document.getElementById('btn-close-help').addEventListener('click', () => {
-            modalHelp.classList.add('hidden');
-            modalHelp.classList.remove('flex');
-        });
-        document.getElementById('btn-start-playing').addEventListener('click', () => {
-            modalHelp.classList.add('hidden');
-            modalHelp.classList.remove('flex');
-        });
+    function stopConfetti() {
+      if (confettiAnim) {
+        cancelAnimationFrame(confettiAnim);
+        confettiAnim = null;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
 
-        // Ajusta canvas ao redimensionar a janela
-        window.addEventListener('resize', () => {
-            const canvas = document.getElementById('confetti-canvas');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
-
-        // Inicia o jogo ao carregar a página
-        window.addEventListener('DOMContentLoaded', initGame);
-    </script>
+    initGame();
+  </script>
 </body>
 </html>
